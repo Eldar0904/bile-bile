@@ -26,3 +26,7 @@ This page presents a concept, not a playable game. No song catalogue, scoring, s
 ## La La choreography prototype
 
 Open `rehearsal.html` for an original four-phrase, 64-count beginner routine. `choreography.html` is a printable count sheet and filming brief. Default 130 BPM is a rehearsal setting, not an audio-verified song/chorus alignment. The tool includes an eight-count preparation, two rounds, pause/resume/reset, tempo controls, optional metronome, and browser-local audio with a manual start offset. No song audio is distributed, no dancer video is simulated, and no score or tracking is claimed.
+
+## Animated dance prototype
+
+Open `play/` for the original 64-count routine at 136 BPM. Follow the animated dancer, or switch to rhythm mode and use Space or the on-screen tap button. Practice starts with a metronome. To dance to “Бол жанымда,” choose your full MP3 of the matching recording in the player. The file is played locally in your browser.
