@@ -68,6 +68,7 @@ function scoreView() {
 }
 
 function phaseControls() {
+  $('dancer').parentElement.dataset.state = state;
   const playable = state === 'playing' || state === 'loading';
   $('start').disabled = state === 'loading';
   $('start-label').textContent = {
