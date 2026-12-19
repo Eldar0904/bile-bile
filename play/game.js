@@ -17,7 +17,9 @@ const segmentEnd = () => firstBeat + totalBeats * beatSeconds;
 
 const $ = id => document.getElementById(id);
 const audio = $('track-audio');
-const draw = createDancer($('dancer'));
+const selectedCharacter = () => Number(document.querySelector('[name="character"]:checked').value);
+const draw = createDancer($('dancer'), selectedCharacter);
+document.querySelector('.picker').addEventListener('change', () => draw(null));
 const beatDots = Array.from({ length: 8 }, () => $('beats').appendChild(document.createElement('span')));
 const modes = [$('follow'), $('rhythm')];
 let mode = 'follow';

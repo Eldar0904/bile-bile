@@ -25,15 +25,15 @@
     </div>
     <div class="layout">
       <section class="stage" aria-label="Би алаңы" data-state="ready">
-        <div class="duet">
-          <figure>
-            <img src="sharyn.png" width="887" height="1774" alt="Шарын шатқалындағы өрілген шашты бишінің сұлбасы">
-            <figcaption>Шарын</figcaption>
-          </figure>
-          <figure>
-            <img src="burabay.png" width="887" height="1774" alt="Бурабай көлінің жағасында билеп тұрған қыздың сұлбасы">
-            <figcaption>Бурабай</figcaption>
-          </figure>
+        <div class="picker" role="radiogroup" aria-labelledby="choose">
+          <h2 id="choose">Бишіңді таңда</h2>
+          <div class="lineup">
+            <label><input type="radio" name="character" value="0" aria-label="Сары фонда билеп тұрған жігіт"><span class="portrait"></span></label>
+            <label><input type="radio" name="character" value="1" aria-label="Көгілдір фонда тізесін көтерген жігіт"><span class="portrait"></span></label>
+            <label><input type="radio" name="character" value="2" aria-label="Күлгін фонда қолын көтерген қыз" checked><span class="portrait"></span></label>
+            <label><input type="radio" name="character" value="3" aria-label="Қызғылт сары фонда өрілген шашты қыз"><span class="portrait"></span></label>
+            <label><input type="radio" name="character" value="4" aria-label="Жасыл фонда қысқа шашты қыз"><span class="portrait"></span></label>
+          </div>
         </div>
         <canvas id="dancer" aria-hidden="true"></canvas>
         <div class="stage-top">
@@ -68,7 +68,7 @@
         </div>
         <div class="actions">
           <button id="start" class="play" type="button"><span aria-hidden="true">▶</span> <span id="start-label">Бастау</span></button>
-          <button id="reset" class="outline" type="button" aria-label="Қайта бастау" title="Қайта бастау">↺</button>
+          <button id="reset" class="outline" type="button" aria-label="Бишіні қайта таңдау" title="Бишіні қайта таңдау">↺</button>
         </div>
         <button id="tap" class="tap" type="button" hidden>Ырғаққа бас <kbd>Space</kbd></button>
         <p id="status" role="status">Дайындыққа 4 есеп беріледі.</p>

@@ -21,12 +21,12 @@ function poseAt(beat) {
   return phrase[beat % 8 % phrase.length];
 }
 
-function createDancer(canvas) {
+function createDancer(canvas, selectedCharacter) {
   const ctx = canvas.getContext('2d');
   let width = 0;
   let height = 0;
   let ratio = 1;
-  let lastFrame = [neutral, 0, 0];
+  let lastFrame = [neutral, 0];
 
   const polygon = (points, color, outline) => {
     ctx.beginPath();
@@ -54,121 +54,144 @@ function createDancer(canvas) {
     ctx.fill();
   };
 
-  function backdrop(pulse, variant) {
-    const palettes = [
-      ['#263cbd', '#172780', '#ff83bf'],
-      ['#5230bb', '#2f1e80', '#ffc379'],
-      ['#183caa', '#192779', '#a6c7ff'],
-      ['#91245f', '#4c2267', '#f98d89']
-    ];
-    const [top, bottom, floor] = palettes[variant];
-    const horizon = height * .70;
-    const gradient = ctx.createLinearGradient(0, 0, 0, horizon);
-    gradient.addColorStop(0, top);
-    gradient.addColorStop(1, bottom);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
+  // Ink, sky, horizon, distant terrain, ground and sun for each poster.
+  const palettes = [
+    ['#401b30','#ffdb89','#ffe8ac','#ce6540','#f2ac31','#ff6322'],
+    ['#16263f','#9ed6cc','#d7efdc','#559ea9','#a6d8cb','#ffa36b'],
+    ['#401937','#d5afd1','#ffbfaf','#b68cb4','#e3b2d2','#ffebbb'],
+    ['#47142a','#ffa888','#ffcfaa','#d05632','#ffb13d','#f94919'],
+    ['#083927','#eae992','#cbebb5','#7fab83','#b1d99b','#fffbca']
+  ];
+  function backdrop(id) {
+    const [, sky, light, ridge, ground, sun] = palettes[id];
     ctx.save();
-    ctx.globalAlpha = .14 + pulse * .10;
-    polygon([[width*.07,0],[width*.22,0],[width*.60,horizon],[width*.37,horizon]], '#e5dfff');
-    polygon([[width*.79,0],[width*.93,0],[width*.64,horizon],[width*.43,horizon]], '#ff8fd0');
-    const center = width / 2;
-    const glow = ctx.createRadialGradient(center,height*.36,0,center,height*.40,Math.min(width*.55,height*.57));
-    glow.addColorStop(0, '#ffffff');
-    glow.addColorStop(1, '#ffffff00');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, horizon);
+    const gradient = ctx.createLinearGradient(0,0,0,height*.7);
+    gradient.addColorStop(0,sky);
+    gradient.addColorStop(1,light);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,width,height);
+    const radius = Math.min(width,height) * [.21,.075,.15,.18,.07][id];
+    oval(width * [ .17,.8,.79,.19,.78 ][id],height * [.31,.19,.68,.27,.2][id],radius,radius,sun);
+    ctx.scale(width,height);
+    if (id === 1) {
+      polygon([[0,.61],[.12,.52],[.2,.6],[.31,.48],[.51,.68],[.73,.57],[.82,.61],[.94,.49],[1,.55],[1,.75],[0,.75]],ridge);
+      polygon([[.24,.557],[.31,.48],[.39,.56],[.31,.52],[.3,.55]],light);
+    } else if (id === 3) {
+      polygon([[0,.42],[.1,.42],[.1,.49],[.16,.49],[.2,.63],[.4,.71],[.68,.71],[.84,.59],[.84,.49],[.92,.49],[.92,.44],[1,.43],[1,.76],[0,.76]],ridge);
+    } else if (id === 2) {
+      ctx.fillStyle = ridge;
+      ctx.fillRect(0,.68,1,.06);
+      oval(.79,.697,.16,.005,sun);
+      oval(.77,.717,.09,.003,light);
+    } else {
+      oval(.14,.75,.42,id === 4 ? .17 : .09,ridge);
+      oval(.87,.75,.4,.12,ridge);
+      if (id === 4) {
+        for (const x of [.06,.1,.145,.87,.91]) {
+          polygon([[x-.025,.72],[x,.52+x%0.09],[x+.025,.72]],'#4a896b');
+        }
+      }
+    }
+    ctx.fillStyle = ground;
+    ctx.fillRect(0,.73,1,.27);
     ctx.restore();
-    const floorShade = ctx.createLinearGradient(0, horizon, 0, height);
-    floorShade.addColorStop(0, floor);
-    floorShade.addColorStop(1, '#331950');
-    ctx.fillStyle = floorShade;
-    ctx.fillRect(0, horizon, width, height - horizon);
-    for (let i = -9; i <= 9; i++) {
-      stroke([[center+i*width*.055,horizon],[center+i*width*.17,height]], '#ffffff35', 1);
-    }
-    for (const row of [.08,.21,.4,.68,1]) {
-      const y = horizon + row * (height-horizon);
-      stroke([[0,y],[width,y]], '#ffffff38', 1);
-    }
-    const sparkle = Math.min(width,height);
-    [[.19,.33,.019],[.81,.41,.026],[.74,.24,.012],[.27,.53,.010]].forEach(([x,y,s], i) => {
-      const radius = s * sparkle * (1 + pulse * .30);
-      const cx = x * width;
-      const cy = y * height;
-      polygon([[cx,cy-radius],[cx+radius*.21,cy-radius*.18],[cx+radius,cy],[cx+radius*.21,cy+radius*.18],
-        [cx,cy+radius],[cx-radius*.21,cy+radius*.18],[cx-radius,cy],[cx-radius*.21,cy-radius*.18]], i%2 ? '#fba1d5' : '#e2fc72');
-    });
   }
 
-  function paint(pose, pulse, variant) {
+  function paint(pose, pulse) {
+    const id = selectedCharacter();
+    const ink = palettes[id][0];
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    backdrop(pulse, variant);
-    const scale = Math.min(height / 440, width / 335);
+    backdrop(id);
+    const scale = Math.min(height / 440, width / 320);
     const [hip, footL, footR, handL, handLY, handR, handRY, depthL, depthR] = pose;
-    const hips = -102 + pulse * 7;
-    const torso = hip * .90;
-    const shoulder = hips - 79;
-    const dark = '#171630';
-    const skin = '#b35a45';
+    const hips = -107 + pulse * 7;
+    const torso = hip * .88;
+    const shoulder = hips - 78;
+    const broad = id < 2;
+    const waist = broad ? 24 : 19;
+    const jacket = [30,35,24,31,30][id];
     ctx.save();
-    ctx.translate(width / 2, height * .785);
-    ctx.scale(scale, scale);
-    oval(hip*.65+9,11,87,13,'#20133b75');
+    ctx.translate(width / 2, height * .765);
+    ctx.scale(scale,scale);
+    oval(hip*.65,5,87,7,ink+'40');
 
-    function leg(side, foot, lift) {
-      const knee = [(foot + hip)*.5+side*13,-52-lift*.55];
-      const path = [[hip+side*16,hips+4],knee,[foot,-9-lift]];
-      stroke(path,dark,32);
-      stroke(path,side<0 ? '#40584b' : '#5a7460',25);
-      stroke([[knee[0]+side*4,knee[1]-10],[knee[0]+side*5,knee[1]+6]],'#829579',9);
-      polygon([[foot-13,-16-lift],[foot+11,-16-lift],[foot+side*18,-4-lift],
-        [foot+side*18,3-lift],[foot-side*13,3-lift],[foot-side*14,-8-lift]], '#f9f3e8', dark);
-      stroke([[foot-11,-1-lift],[foot+12,-1-lift]],'#c8d4a6',2);
+    function leg(side,foot,lift) {
+      const knee = (foot + hip)*.5 + side*11;
+      const bend = -54-lift*.55;
+      const ankle = -10-lift;
+      const pocket = id === 1 || id === 3;
+      stroke([[hip+side*13,hips+5],[knee,bend],[foot,ankle]],ink,pocket ? 33 : 29);
+      if (pocket) {
+        stroke([[knee+side*11,bend-23],[knee+side*15,bend-7]],ink,12);
+      }
+      if (id === 2) {
+        polygon([[knee-14,bend],[knee+14,bend],[foot+19,ankle],[foot-19,ankle]],ink);
+      }
+      oval(foot+side*6,ankle+9,18,6,ink);
     }
     leg(-1,footL,-depthL);
     leg(1,footR,-depthR);
 
-    function arm(side, x, y) {
-      const sx = torso+side*32;
-      const elbow = [(x+sx)*.5+side*14,(y+shoulder)*.5+15];
-      const reach = [[sx,shoulder],elbow,[x,y]];
-      stroke(reach,dark,24);
-      stroke(reach,side<0 ? '#ee5c25' : '#ff7936',18);
-      stroke([[x+(elbow[0]-x)*.14,y+(elbow[1]-y)*.14],[x,y]],'#e2fc72',12);
-      oval(x,y,8.5,9,dark);
-      oval(x,y-1,6.7,7.3,skin);
+    function arm(side,x,y) {
+      const sx = torso + side*(jacket-4);
+      const ex = (x+sx)*.5 + side*14;
+      const ey = (y+shoulder)*.5 + 15;
+      stroke([[sx,shoulder],[ex,ey],[x,y]],ink,13);
+      const sleeve = id === 3 ? .08 : id === 2 ? .25 : .78;
+      stroke([[sx,shoulder],[ex,ey],[ex+(x-ex)*sleeve,ey+(y-ey)*sleeve]],ink,id === 4 ? 26 : 22);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(Math.atan2(y-ey,x-ex));
+      oval(3,0,9,6,ink);
+      for (let f=-1; f<=1; f++) stroke([[6,f*3],[16-Math.abs(f)*2,f*5]],ink,2.8);
+      ctx.restore();
     }
     arm(-1,handL,handLY);
     arm(1,handR,handRY);
-    polygon([[torso-30,shoulder-8],[torso-12,shoulder-17],[torso+13,shoulder-17],[torso+32,shoulder-8],
-      [hip+29,hips+8],[hip-29,hips+8]],'#ff7135',dark);
-    polygon([[torso-10,shoulder-14],[torso+13,shoulder-14],[hip+10,hips+7],[hip-9,hips+7]],'#fff4d6');
-    stroke([[hip-29,hips+7],[hip-10,hips+7]],'#e2fc72',6);
-    stroke([[hip+10,hips+7],[hip+29,hips+7]],'#e2fc72',6);
-    stroke([[torso+20,shoulder+28],[torso+30,shoulder+20]],'#ae3a2a',3);
-    stroke([[torso-20,shoulder+28],[torso-30,shoulder+20]],'#ae3a2a',3);
-    stroke([[torso,shoulder-26],[torso,shoulder-13]],skin,14);
-    oval(torso,shoulder-39,23,26,dark);
-    oval(torso,shoulder-38,19.5,22,skin);
-    polygon([[torso-23,shoulder-42],[torso-23,shoulder-59],[torso-13,shoulder-67],
-      [torso+11,shoulder-70],[torso+25,shoulder-59],[torso+25,shoulder-50],[torso-7,shoulder-49]],dark);
-    stroke([[torso-10,shoulder-51],[torso+33,shoulder-51]],'#e2fc72',5);
-    stroke([[torso-12,shoulder-41],[torso-6,shoulder-42]],dark,3);
-    stroke([[torso+5,shoulder-42],[torso+11,shoulder-42]],dark,3);
-    stroke([[torso-3,shoulder-28],[torso+6,shoulder-28]],'#ffd6b6',2);
+    const hem = hips - [0,9,27,15,18][id];
+    oval(hip,hips,waist+6,17,ink);
+    stroke([[hip,hips],[torso,shoulder]],ink,waist*2);
+    polygon([[torso-jacket,shoulder-7],[torso-9,shoulder-16],[torso+9,shoulder-16],
+      [torso+jacket,shoulder-7],[hip+jacket+3,hem],[hip-jacket-3,hem]],ink);
+    stroke([[torso,shoulder-33],[torso,shoulder-8]],ink,15);
+
+    ctx.translate(torso,shoulder-38);
+    ctx.rotate(hip*.0025);
+    oval(0,0,17,21,ink);
+    if (id === 3) {
+      oval(0,-10,20,14,ink);
+      oval(15,-9,17,4,ink);
+      for(let i=0;i<8;i++) oval(-19-i*6,-3+i*5+Math.sin(i*.65)*5+hip*i*.05,6,6,ink);
+    } else if (id === 2) {
+      oval(-2,-7,19,18,ink);
+      ctx.beginPath();
+      ctx.moveTo(-10,-16);
+      ctx.bezierCurveTo(-43,-33,-30,19,-62,17+hip*.2);
+      ctx.bezierCurveTo(-24,32,-33,1,-10,-7);
+      ctx.fillStyle=ink;
+      ctx.fill();
+    } else if (id === 4) {
+      oval(0,-6,23,19,ink);
+      for (const side of [-1,1]) {
+        oval(side*18,4,8,13,ink);
+        oval(side*23,9,7,6,ink);
+      }
+    } else {
+      oval(0,-11,19,14,ink);
+      for(let i=-2;i<=2;i++) oval(i*7,-18+Math.abs(i)*2,7,id===0 ? 10 : 7,ink);
+      if(id===1) polygon([[-17,-12],[-23,-25],[2,-20],[14,-28],[19,-9]],ink);
+    }
     ctx.restore();
   }
 
   function draw(beat) {
     if (beat === null) {
-      lastFrame = [neutral, 0, 0];
+      lastFrame = [neutral, 0];
     } else {
       const whole = Math.floor(beat);
       const fraction = beat - whole;
-      const variant = Math.floor(Math.max(0, whole) / 8) % poses.length;
       const current = poseAt(whole);
       const upcoming = poseAt(whole + 1);
       const t = Math.max(0, (fraction - .22) / .78);
@@ -177,7 +200,7 @@ function createDancer(canvas) {
         const value = current[i] ?? 0;
         return value + ((upcoming[i] ?? 0)-value)*ease;
       });
-      lastFrame = [tween, Math.exp(-fraction*7), variant];
+      lastFrame = [tween, Math.exp(-fraction*7)];
     }
     if (width && height) paint(...lastFrame);
   }

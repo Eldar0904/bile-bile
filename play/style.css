@@ -27,48 +27,62 @@ button:disabled { cursor: default; opacity: .6; }
 .series { color: #514e46; }
 .track { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 27px 0 20px; }
 .eyebrow { margin: 0 0 9px; }
-h1 { margin: 0; font-size: clamp(2.4rem, 6.5vw, 6rem); line-height: .94; letter-spacing: -.078em; }
+h1 { margin: 0; font-size: clamp(2.4rem, 6.5vw, 6rem); line-height: .94; letter-spacing: -.05em; }
 .track-meta { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; }
 .track-meta span { border: 1px solid var(--line); padding: 8px 10px; white-space: nowrap; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 305px); gap: 18px; padding-bottom: 30px; }
 .stage { position: relative; display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; min-width: 0; min-height: clamp(410px, 65vh, 665px); overflow: hidden; background: var(--blue); color: white; }
 canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
-.duet { display: none; }
-.stage[data-state="ready"] .duet {
-  position: absolute;
-  inset: 0;
+.picker { display: none; }
+.stage[data-state="ready"] {
+  min-height: 0;
+  background: #192737;
+  justify-content: center;
+}
+.stage[data-state="ready"] > :not(.picker, canvas) { display: none; }
+.stage[data-state="ready"] canvas { visibility: hidden; }
+.stage[data-state="ready"] .picker { display: block; padding: clamp(14px, 2vw, 30px); }
+.picker h2 { margin: 0 0 24px; font-size: clamp(1.5rem, 2.4vw, 2.3rem); letter-spacing: -.035em; }
+.lineup { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: clamp(7px,1vw,16px); }
+.lineup label { position: relative; cursor: pointer; }
+.lineup input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.portrait {
+  display: block;
+  aspect-ratio: 1 / 2;
+  border-radius: 8px;
+  background: url('../dance-hero-final.png') left center / 304% auto no-repeat;
+}
+.lineup label:nth-child(2) .portrait { background-position: center; }
+.lineup label:nth-child(3) .portrait { background-position: right; }
+.lineup label:nth-child(4) .portrait { background: url('sharyn.png') center / cover; }
+.lineup label:nth-child(5) .portrait { background: url('burabay.png') center / cover; }
+.lineup label:hover .portrait { outline: 2px solid white; }
+.lineup input:checked + .portrait { outline: 4px solid var(--acid); }
+.lineup input:focus-visible + .portrait { outline: 2px dashed white; outline-offset: 5px; }
+.lineup label::after {
+  content: '';
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 14px auto 0;
+  border: 2px solid #ffffff80;
+  border-radius: 50%;
 }
-.duet figure {
-  position: relative;
-  margin: 0;
-  background: #551f31;
-  color: #ffd2ad;
+.lineup label:has(:checked)::after {
+  content: '✓';
+  font-weight: bold;
+  color: var(--ink);
+  background: var(--acid);
+  border-color: var(--acid);
 }
-.duet figure + figure { background: #103e34; color: #e3efaa; }
-.duet img {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: right center;
-}
-.duet figure + figure img { object-position: left center; }
-.duet figcaption {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  background: inherit;
-  font-size: .75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  padding: 8px 16px;
-}
-.stage[data-state="ready"] :is(.stage-top, .stage-bottom, canvas, progress) {
-  visibility: hidden;
+@media (max-width: 560px) {
+  .lineup { grid-template-columns: repeat(6,1fr); gap: 12px; }
+  .lineup label { grid-column: span 2; }
+  .lineup label:nth-child(4) { grid-column: 2 / span 2; }
+  .lineup label::after { width: 18px; height: 18px; margin-top: 7px; font-size: 13px; }
+  .picker h2 { margin-bottom: 15px; }
+  .lineup { max-width: 325px; margin: auto; }
 }
 .stage-top, .stage-bottom { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 21px 23px; }
 .stage-top p { margin: 0; background: var(--acid); color: var(--ink); padding: 8px 11px; font-size: .72rem; font-weight: 900; letter-spacing: .08em; }
@@ -124,20 +138,4 @@ kbd { font-size: .8em; }
   .stage-bottom { flex-direction: column; align-items: start; gap: 5px; }
   #detail { width: auto; text-align: left; }
   .panel { grid-template-columns: 1fr; }
-}
-.duet { container-type: size; }
-@container (aspect-ratio > 6/5) {
-  .duet figcaption {
-    writing-mode: vertical-rl;
-    top: 50%;
-    bottom: auto;
-    left: calc(25cqw - 25cqh);
-    transform: translate(-50%, -50%) rotate(180deg);
-    font-size: clamp(1rem, 4cqh, 2rem);
-    padding: 0;
-  }
-  .duet figure + figure figcaption {
-    left: calc(25cqw + 25cqh);
-    transform: translate(-50%, -50%);
-  }
 }
